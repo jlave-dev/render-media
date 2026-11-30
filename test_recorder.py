@@ -467,6 +467,16 @@ class RecorderTests(unittest.TestCase):
         self.assertFalse(path.exists())
         self.assertFalse(source.is_symlink())
 
+    def test_orphan_cleanup_accepts_model_bundle_hashes(self):
+        run_id, path = self.create()
+        r.execute(run_id)
+        manifest = read(path / 'manifest.json')
+        library.library_path(self.archive, manifest, manifest['outputs'][0]).unlink()
+        (path / 'model-bundle.sha256').write_text('abc  model_index.json\n')
+        result = orphan_cleanup.clean_orphans(apply=True)
+        self.assertEqual((result['counts'].get('deleted'), result['errors']), (1, []))
+        self.assertFalse(path.exists())
+
     def test_orphan_cleanup_does_not_delete_an_unexpected_file_or_broken_library(self):
         run_id, path = self.create()
         r.execute(run_id)

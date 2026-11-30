@@ -32,9 +32,10 @@ def checked_run(path, manifest, inodes):
     outputs = manifest.get('outputs', [])
     if not outputs:
         raise ValueError('No recorded outputs')
+    # model-bundle.sha256: sha256 of the UNet bundle files, added after collection
     allowed = {'.lock', 'manifest.json', 'graph-original.json', 'graph-api.json', 'workflow-ui.json',
                'node-schemas.json', 'runtime.json', 'history.json', 'recorder.log', 'source.tar.gz',
-               'memory-samples.csv', 'rejection.json'}
+               'memory-samples.csv', 'rejection.json', 'model-bundle.sha256'}
     allowed_inputs = {Path(i['path']).name for i in manifest.get('inputs') or []}
     allowed_inputs.update(i['name'] for i in manifest.get('uploads') or [])
     allowed_outputs = set()
